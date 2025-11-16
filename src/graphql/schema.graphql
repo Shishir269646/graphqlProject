@@ -1,0 +1,57 @@
+# Schema - first SDL file
+scalar DateTime
+scalar JSON
+
+enum Role { ADMIN EDITOR USER }
+
+type User {
+    id: ID!
+    name: String!
+    email: String!
+    role: Role!
+}
+
+type Post {
+    id: ID!
+    title: String!
+    body: String
+    author: User!
+    createdAt: DateTime!
+}
+
+# Pagination types(Relay - like minimal)
+
+type PostEdge { cursor: String! node: Post! }
+
+type PageInfo { hasNextPage: Boolean! endCursor: String }
+
+type PostConnection { edges: [PostEdge!]! pageInfo: PageInfo! }
+
+input CreatePostInput { title: String! body: String authorId: ID! }
+
+input CreateUserInput {
+    name: String!
+    email: String!
+    password: String!
+}
+
+type CreatePostPayload { post: Post errors: [String!] }
+
+type CreateUserPayload {
+    user: User
+    errors: [String!]
+}
+
+type Query {
+    posts(first: Int, after: String): PostConnection!
+    user(id: ID!): User
+}
+
+type Mutation {
+    createPost(input: CreatePostInput!): CreatePostPayload!
+    createUser(input: CreateUserInput!): CreateUserPayload!
+}
+
+type Subscription {
+    postCreated: Post
+}
